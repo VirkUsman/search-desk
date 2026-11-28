@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: "false"
+          ES_JAVA_OPTS: -Xms512m -Xmx512m
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl -fs http://localhost:9200/_cluster/health"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      ES_URL: http://localhost:9200
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.1.0
+        with:
+          node-version: 22.12.0
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Wait for Elasticsearch
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs "$ES_URL/_cluster/health?wait_for_status=yellow&timeout=5s" > /dev/null; then
+              curl -s "$ES_URL" | grep '"number"'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Elasticsearch never became ready" >&2
+          exit 1
+
+      - run: npm test
+
+      # A recorded baseline above what the code scores must turn the suite red.
+      - name: The relevance check can fail
+        run: |
+          sed -i 's/"ndcgAt10": [0-9.]*/"ndcgAt10": 0.99/' relevance/baseline.json
+          git diff --exit-code --quiet relevance/baseline.json && { echo "the edit did not apply"; exit 1; }
+          if npx vitest run tests/relevance.test.ts; then
+            echo "a raised baseline still passed, so the relevance test checks nothing"
+            exit 1
+          fi
+          git checkout relevance/baseline.json
