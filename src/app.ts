@@ -1,12 +1,15 @@
 import type { Client } from '@elastic/elasticsearch';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { currentIndices } from './indexer.js';
+import { reindex } from './reindex.js';
 import { search, type SortKey } from './search.js';
 import { suggest } from './suggest.js';
 
 export interface AppDeps {
   client: Client;
   alias: string;
+  /** When set, POST /admin/reindex needs `Authorization: Bearer <token>`. */
+  adminToken?: string;
 }
 
 const list = { type: 'array', items: { type: 'string' }, maxItems: 20 } as const;
@@ -24,7 +27,7 @@ interface SearchQuery {
   after?: string;
 }
 
-export function buildApp({ client, alias }: AppDeps): FastifyInstance {
+export function buildApp({ client, alias, adminToken }: AppDeps): FastifyInstance {
   // Fastify's validator strips unknown query parameters by default, which would
   // let `?nope=1` through. Keep them so additionalProperties: false can refuse.
   const app = Fastify({ logger: false, ajv: { customOptions: { removeAdditional: false, coerceTypes: 'array' } } });
@@ -84,6 +87,30 @@ export function buildApp({ client, alias }: AppDeps): FastifyInstance {
       },
     },
     async (req) => ({ suggestions: await suggest(client, alias, req.query.q ?? '', req.query.size) }),
+  );
+
+  app.post<{ Body: { synonyms?: string[] } | undefined }>(
+    '/admin/reindex',
+    {
+      schema: {
+        body: {
+          type: ['object', 'null'],
+          additionalProperties: false,
+          properties: { synonyms: { type: 'array', maxItems: 500, items: { type: 'string', maxLength: 200 } } },
+        },
+      },
+    },
+    async (req, reply) => {
+      if (adminToken && req.headers.authorization !== `Bearer ${adminToken}`) {
+        return reply.code(401).send({ error: 'unauthorized' });
+      }
+      try {
+        const synonyms = req.body?.synonyms;
+        return await reindex(client, alias, synonyms ? { synonyms } : undefined);
+      } catch (err) {
+        return reply.code(500).send({ error: String(err instanceof Error ? err.message : err) });
+      }
+    },
   );
 
   return app;
