@@ -53,8 +53,10 @@ export function textQuery(q: string): estypes.QueryDslQueryContainer {
   return {
     bool: {
       should: [
-        // Every word must appear somewhere across the fields.
-        { multi_match: { query: q, type: 'cross_fields', operator: 'and', fields: TEXT_FIELDS } },
+        // Up to two words must all appear somewhere across the fields. From
+        // three words one may be missing: "insulated water bottle" is a query
+        // for a bottle, and no title carries all three words.
+        { multi_match: { query: q, type: 'cross_fields', minimum_should_match: '2<-1', fields: TEXT_FIELDS } },
         // The same words in the title, in order, are worth more.
         { match_phrase: { title: { query: q, boost: 2 } } },
         // A typo still finds something, but ranks under a clean match.

@@ -30,6 +30,10 @@ describe('relevance against the recorded baseline', () => {
   it('has no single query that fell more than 0.1 below its own baseline', () => {
     expect(regressions(report, baseline)).toEqual([]);
   });
+
+  it('never returns an empty page for a judged query', () => {
+    for (const q of report.queries) expect(q.top.length, q.q).toBeGreaterThan(0);
+  });
 });
 
 describe('the check can fail', () => {
@@ -56,5 +60,27 @@ describe('the check can fail', () => {
     const lines = regressions(worse, baseline);
     expect(lines.length).toBeGreaterThan(5);
     expect(lines.join('\n')).toMatch(/nDCG@10/);
+  });
+
+  it('shows what the boosts cost and buy', async () => {
+    // The judged grades reward stock but not popularity, so the sales boost can
+    // only cost nDCG here. It is kept for the product, and the cost is bounded.
+    const run = (boost: boolean) =>
+      evaluate((p) => liveSearcher(fx.client, fx.alias)({ ...p, boost }), fx.products);
+    const off = await run(false);
+    const inStockShare = async (boost: boolean) => {
+      let seen = 0;
+      let inStock = 0;
+      for (const j of JUDGMENTS) {
+        const r = await liveSearcher(fx.client, fx.alias)({ q: j.q, size: 5, boost });
+        for (const h of r.hits) {
+          seen++;
+          if (h.product.in_stock) inStock++;
+        }
+      }
+      return inStock / seen;
+    };
+    expect(await inStockShare(true)).toBeGreaterThan(await inStockShare(false));
+    expect(report.ndcgAt10).toBeGreaterThan(off.ndcgAt10 - 0.02);
   });
 });

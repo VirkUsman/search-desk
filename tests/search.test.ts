@@ -25,6 +25,19 @@ describe('text search', () => {
     expect(r.hits[0]?.product.modifier).toBe('Wireless');
   });
 
+  it('finds monitors sold as displays, and the other way round', async () => {
+    const r = await run({ q: 'monitor', size: 100 });
+    const nouns = new Set(r.hits.map((h) => (/Display$/.test(h.product.title) ? 'display' : 'monitor')));
+    expect(nouns).toEqual(new Set(['display', 'monitor']));
+  });
+
+  it('lets one word of three be missing but never of two', async () => {
+    const three = await run({ q: 'insulated water bottle', size: 100 });
+    expect(three.total).toBeGreaterThan(0);
+    const two = await run({ q: 'insulated tent', size: 100 });
+    expect(two.total).toBe(0);
+  });
+
   it('survives a one letter typo and ranks it under clean matches', async () => {
     const r = await run({ q: 'kettel', size: 5 });
     expect(r.total).toBeGreaterThan(0);
