@@ -22,6 +22,13 @@ describe('buildSearch', () => {
     expect(buildSearch({ boost: false }).query).toEqual({ match_all: {} });
   });
 
+  it('ends every sort on sku so a cursor has a total order', () => {
+    for (const sort of ['relevance', 'price_asc', 'price_desc', 'rating'] as const) {
+      const order = buildSearch({ sort }).sort as Array<Record<string, unknown>>;
+      expect(order[order.length - 1]).toEqual({ sku: 'asc' });
+    }
+  });
+
   it('clamps size between 1 and 100', () => {
     expect(buildSearch({ size: 5000 }).size).toBe(100);
     expect(buildSearch({ size: 0 }).size).toBe(1);

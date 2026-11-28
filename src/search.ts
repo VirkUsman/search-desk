@@ -101,16 +101,21 @@ export function scoredQuery(p: SearchParams): estypes.QueryDslQueryContainer {
   };
 }
 
+// search_after needs a total order. Every sort ends on sku, which is unique, so
+// two products with the same score, price or rating still have a fixed place.
+// A bare `_score` sort is not enough: Elasticsearch returns no sort values for
+// it, so there is nothing to build a cursor from.
 function sortFor(sort: SortKey): estypes.Sort {
+  const tiebreak = { sku: 'asc' } as const;
   switch (sort) {
     case 'price_asc':
-      return [{ price: 'asc' }];
+      return [{ price: 'asc' }, tiebreak];
     case 'price_desc':
-      return [{ price: 'desc' }];
+      return [{ price: 'desc' }, tiebreak];
     case 'rating':
-      return [{ rating: 'desc' }];
+      return [{ rating: 'desc' }, tiebreak];
     default:
-      return ['_score'];
+      return [{ _score: { order: 'desc' } }, tiebreak];
   }
 }
 
