@@ -63,8 +63,8 @@ describe('the check can fail', () => {
   });
 
   it('shows what the boosts cost and buy', async () => {
-    // The judged grades reward stock but not popularity, so the sales boost can
-    // only cost nDCG here. It is kept for the product, and the cost is bounded.
+    // The grades reward stock but say nothing about popularity. The stock half
+    // of the boost earns nDCG; the sales half is neutral here by construction.
     const run = (boost: boolean) =>
       evaluate((p) => liveSearcher(fx.client, fx.alias)({ ...p, boost }), fx.products);
     const off = await run(false);
@@ -81,6 +81,6 @@ describe('the check can fail', () => {
       return inStock / seen;
     };
     expect(await inStockShare(true)).toBeGreaterThan(await inStockShare(false));
-    expect(report.ndcgAt10).toBeGreaterThan(off.ndcgAt10 - 0.02);
+    expect(report.ndcgAt10).toBeGreaterThan(off.ndcgAt10);
   });
 });
