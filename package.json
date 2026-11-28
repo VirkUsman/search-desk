@@ -1,0 +1,30 @@
+{
+  "name": "search-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Product search on Elasticsearch 8 with a relevance test suite",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "tsx src/main.ts",
+    "relevance:record": "tsx relevance/record.ts",
+    "es:up": "docker compose up -d --wait",
+    "es:down": "docker compose down -v"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "8.19.2",
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
