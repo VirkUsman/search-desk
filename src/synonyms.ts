@@ -4,6 +4,7 @@ export const SYNONYMS: string[] = [
   'sneakers, trainers, kicks',
   'earbuds, earphones',
   'laptop, notebook',
+  'led lamp, desk lamp',
   'backpack, rucksack',
   'monitor, display, screen',
   'tv, television',

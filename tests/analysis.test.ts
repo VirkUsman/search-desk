@@ -18,6 +18,11 @@ describe('analyzers', () => {
     expect(await tokens('title', 'runs', 'product_text')).toEqual(['run']);
   });
 
+  it('keeps backpacking apart from backpack', async () => {
+    expect(await tokens('title', 'Backpacking Tent', 'product_text')).toEqual(['backpacking', 'tent']);
+    expect(await tokens('title', 'Backpack', 'product_text')).toEqual(['backpack']);
+  });
+
   it('folds accents and drops possessives and stop words', async () => {
     expect(await tokens('title', "The Café's Kettle", 'product_text')).toEqual(['cafe', 'kettl']);
   });

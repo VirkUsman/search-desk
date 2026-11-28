@@ -17,6 +17,9 @@ export function indexBody(opts: IndexOptions = {}): {
       number_of_replicas: 0,
       analysis: {
         filter: {
+          // The English stemmer turns backpacking into backpack, so a backpack
+          // query returned tents. Words listed here skip the stemmer.
+          keep_whole: { type: 'keyword_marker', keywords: ['backpacking'] },
           english_stemmer: { type: 'stemmer', language: 'english' },
           english_possessive: { type: 'stemmer', language: 'possessive_english' },
           english_stop: { type: 'stop', stopwords: '_english_' },
@@ -32,13 +35,13 @@ export function indexBody(opts: IndexOptions = {}): {
           product_text: {
             type: 'custom',
             tokenizer: 'standard',
-            filter: ['lowercase', 'asciifolding', 'english_possessive', 'english_stop', 'english_stemmer'],
+            filter: ['lowercase', 'asciifolding', 'english_possessive', 'english_stop', 'keep_whole', 'english_stemmer'],
           },
           // Query time: expand synonyms on the unstemmed words, then stem the result.
           product_text_search: {
             type: 'custom',
             tokenizer: 'standard',
-            filter: ['lowercase', 'asciifolding', 'english_possessive', 'english_stop', 'catalogue_synonyms', 'english_stemmer'],
+            filter: ['lowercase', 'asciifolding', 'english_possessive', 'english_stop', 'catalogue_synonyms', 'keep_whole', 'english_stemmer'],
           },
           autocomplete_index: {
             type: 'custom',

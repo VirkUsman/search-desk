@@ -1,6 +1,6 @@
 {
-  "precisionAt5": 0.9116,
-  "ndcgAt10": 0.856,
+  "precisionAt5": 0.9488,
+  "ndcgAt10": 0.8944,
   "queries": {
     "wireless headphones": 0.7882,
     "headphones": 0.8754,
@@ -22,10 +22,10 @@
     "ergonomic mouse": 0.7958,
     "ergonomic office chair": 0.9954,
     "standing desk": 1,
-    "desk lamp": 0.9552,
-    "led lamp": 0.6715,
-    "backpack": 0.7846,
-    "rucksack": 0.7846,
+    "desk lamp": 0.8805,
+    "led lamp": 0.8805,
+    "backpack": 1,
+    "rucksack": 1,
     "black backpack": 0.7967,
     "hiking backpack": 0.9283,
     "waterproof bluetooth speaker": 0.9791,
@@ -41,9 +41,9 @@
     "aurora laptop": 0.8608,
     "kestrel tent": 0.891,
     "headphnes": 0.8754,
-    "kettel": 0.5743,
-    "backpak": 0.574,
-    "sneekers": 0.4722,
+    "kettel": 0.9621,
+    "backpak": 0.8588,
+    "sneekers": 0.8861,
     "keybord": 0.9552
   }
 }

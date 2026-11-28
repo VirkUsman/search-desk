@@ -25,6 +25,12 @@ describe('text search', () => {
     expect(r.hits[0]?.product.modifier).toBe('Wireless');
   });
 
+  it('does not return tents for a backpack', async () => {
+    const r = await run({ q: 'backpack', size: 100 });
+    expect(r.total).toBe(20);
+    expect(r.hits.every((h) => h.product.type === 'backpack')).toBe(true);
+  });
+
   it('finds monitors sold as displays, and the other way round', async () => {
     const r = await run({ q: 'monitor', size: 100 });
     const nouns = new Set(r.hits.map((h) => (/Display$/.test(h.product.title) ? 'display' : 'monitor')));
@@ -42,6 +48,13 @@ describe('text search', () => {
     const r = await run({ q: 'kettel', size: 5 });
     expect(r.total).toBeGreaterThan(0);
     expect(r.hits[0]?.product.type).toBe('kettle');
+  });
+
+  it('does not let a typo reach a brand two edits away', async () => {
+    // kettel is two edits from Kestrel. With fuzziness AUTO every Kestrel
+    // product came back, and the sales boost sorted them above the kettles.
+    const r = await run({ q: 'kettel', size: 100 });
+    expect(r.hits.every((h) => h.product.type === 'kettle')).toBe(true);
   });
 
   it('returns every product for an empty query', async () => {

@@ -60,7 +60,7 @@ export function textQuery(q: string): estypes.QueryDslQueryContainer {
         // The same words in the title, in order, are worth more.
         { match_phrase: { title: { query: q, boost: 2 } } },
         // A typo still finds something, but ranks under a clean match.
-        { multi_match: { query: q, type: 'best_fields', operator: 'and', fields: ['title', 'brand'], fuzziness: 'AUTO', prefix_length: 1, boost: 0.3 } },
+        { multi_match: { query: q, type: 'best_fields', operator: 'and', fields: ['title', 'brand'], fuzziness: 1, prefix_length: 1, boost: 0.3 } },
       ],
       minimum_should_match: 1,
     },
