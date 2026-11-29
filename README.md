@@ -1,7 +1,5 @@
 # search-desk
 
-_Built with AI assistance._
-
 Product search on Elasticsearch 8, written in TypeScript with the official
 `@elastic/elasticsearch` client and a small Fastify API. Custom analyzers,
 boosting for in-stock and better selling items, facets that behave when you tick
